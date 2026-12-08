@@ -187,7 +187,7 @@ export default function Training() {
 
   const handleAssign = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!organization) return
+    if (!organization || !user) return
     setAssignLoading(true)
     setAssignError('')
 
@@ -211,7 +211,7 @@ export default function Training() {
       org_id: organization.id,
       employee_id: empId,
       training_id: assignForm.training_id,
-      assigned_by: organization.id,
+      assigned_by: user.id,
       due_date: assignForm.due_date,
       status: 'assigned',
     }))
@@ -302,10 +302,7 @@ export default function Training() {
                     <button
                       onClick={() => {
                         const uuid = course.learnhouse_course_id!.replace('course_', '')
-                        const email = user?.email || ''
-                        const firstName = (user?.user_metadata?.first_name as string) || ''
-                        const lastName = (user?.user_metadata?.last_name as string) || ''
-                        openWithSso(email, firstName, lastName, `/course/${uuid}`)
+                        openWithSso(`/course/${uuid}`)
                       }}
                       className="mt-2 inline-flex items-center gap-1 text-xs text-brand-accent hover:underline"
                     >
