@@ -21,34 +21,17 @@ interface AuthContextType extends AuthState {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-async function createOrganization(userId: string, orgName: string, plan: string): Promise<{ error: string | null }> {
-  const slug = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-  const seatLimit = plan === 'starter' ? 25 : 5
+// Creates the organization and the owner membership atomically via a
+// SECURITY DEFINER RPC (see supabase/create_organization_rpc.sql). This avoids
+// the RLS read-back problem of insert().select() and de-duplicates the slug.
+// The RPC is idempotent: if the user already belongs to an org it returns it.
+async function createOrganization(orgName: string, plan: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('create_organization', {
+    org_name: orgName,
+    org_plan: plan,
+  })
 
-  const { data: org, error: orgError } = await supabase
-    .from('organizations')
-    .insert({
-      name: orgName,
-      slug,
-      plan,
-      seat_limit: seatLimit,
-      status: 'active',
-    })
-    .select()
-    .single()
-
-  if (orgError) return { error: orgError.message }
-
-  const { error: memberError } = await supabase
-    .from('organization_members')
-    .insert({
-      org_id: org.id,
-      user_id: userId,
-      role: 'owner',
-      status: 'active',
-    })
-
-  if (memberError) return { error: memberError.message }
+  if (error) return { error: error.message }
 
   return { error: null }
 }
@@ -111,13 +94,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .from('organization_members')
               .select('id')
               .eq('user_id', session.user.id)
-              .single()
+              .maybeSingle()
 
             if (!existingMember) {
               const meta = session.user.user_metadata
               if (meta?.org_name) {
                 await createOrganization(
-                  session.user.id,
                   meta.org_name as string,
                   (meta.plan as string) || 'free'
                 )
@@ -178,15 +160,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Check if the user's email is confirmed (auto-confirm may be off)
     const session = authData.session
     if (!session) {
-      // No session means email confirmation is required
-      // Org details are stored in user metadata and will be created on first sign-in
+      // No session means email confirmation is required.
+      // Org details are stored in user metadata and the org is created on first
+      // sign-in by the SIGNED_IN handler in onAuthStateChange.
       return { error: null, needsConfirmation: true }
     }
 
-    // Session exists — email was auto-confirmed, create org now
-    const orgResult = await createOrganization(authData.user.id, orgName, plan)
-    if (orgResult.error) return { error: orgResult.error }
-
+    // Session exists — email was auto-confirmed. The org is created by the
+    // SIGNED_IN handler (single creation path) to avoid a duplicate-insert race.
     return { error: null }
   }
 
