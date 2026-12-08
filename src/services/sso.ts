@@ -1,65 +1,45 @@
-import { SignJWT } from 'jose'
+import { supabase } from '@/lib/supabase'
 
-const SSO_SECRET = import.meta.env.VITE_SSO_SECRET || ''
-const SSO_ENDPOINT = import.meta.env.VITE_SSO_ENDPOINT || 'https://learn.adroadomain.com/sso/login'
-
-/**
- * Generate a signed SSO token for seamless LearnHouse login.
- * The token is short-lived (60s) and contains the user's email and name.
- */
-export async function generateSsoToken(
-  email: string,
-  firstName: string,
-  lastName: string,
-): Promise<string> {
-  const secret = new TextEncoder().encode(SSO_SECRET)
-
-  const token = await new SignJWT({
-    sub: email,
-    email,
-    first_name: firstName,
-    last_name: lastName,
-  })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('60s')
-    .sign(secret)
-
-  return token
-}
+const LEARNHOUSE_PUBLIC_URL = import.meta.env.VITE_LEARNHOUSE_PUBLIC_URL || 'https://learn.adroadomain.com'
 
 /**
- * Build a full SSO redirect URL that will log the user into LearnHouse
- * and redirect them to the specified path.
+ * Open a LearnHouse page, signed in as the current user when SSO is available.
+ *
+ * The SSO token is minted by the /api/sso server function, which checks the
+ * user's Supabase session. The signing secret never ships to the browser.
+ * If SSO is unavailable, the page opens without SSO and LearnHouse asks the
+ * user to sign in.
  */
-export function buildSsoUrl(token: string, redirectPath: string): string {
-  const params = new URLSearchParams({ token, redirect: redirectPath })
-  return `${SSO_ENDPOINT}?${params.toString()}`
-}
+export async function openWithSso(redirectPath: string): Promise<void> {
+  // Open the tab synchronously so popup blockers allow it, then navigate it.
+  const tab = window.open('about:blank', '_blank')
+  const fallbackUrl = `${LEARNHOUSE_PUBLIC_URL}${redirectPath}`
+  let url = fallbackUrl
 
-/**
- * Open a LearnHouse page with SSO authentication.
- * Generates a token, builds the SSO URL, and opens it in a new tab.
- */
-export async function openWithSso(
-  email: string,
-  firstName: string,
-  lastName: string,
-  redirectPath: string,
-): Promise<void> {
-  if (!SSO_SECRET) {
-    // Fallback: open directly without SSO
-    window.open(`https://learn.adroadomain.com${redirectPath}`, '_blank')
-    return
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.access_token) {
+      const res = await fetch('/api/sso', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ redirect: redirectPath }),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as { url?: string }
+        if (data.url) url = data.url
+      }
+    }
+  } catch {
+    // Fall through to the non-SSO URL.
   }
 
-  const token = await generateSsoToken(email, firstName, lastName)
-  const url = buildSsoUrl(token, redirectPath)
-  window.open(url, '_blank')
-}
-
-/**
- * Check if SSO is configured (secret is available).
- */
-export function isSsoEnabled(): boolean {
-  return !!SSO_SECRET
+  if (tab) {
+    tab.opener = null
+    tab.location.href = url
+  } else {
+    window.open(url, '_blank', 'noopener')
+  }
 }
