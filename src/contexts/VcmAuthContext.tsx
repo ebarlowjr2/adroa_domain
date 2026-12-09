@@ -12,8 +12,8 @@ interface VcmAuthState {
 }
 
 interface VcmAuthContextType extends VcmAuthState {
-  signUp: (email: string, password: string, firstName: string, lastName: string) => Promise<{ error: string | null; needsConfirmation?: boolean }>
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signUp: (email: string, password: string, firstName: string, lastName: string, captchaToken?: string) => Promise<{ error: string | null; needsConfirmation?: boolean }>
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -81,7 +81,7 @@ export function VcmAuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe()
   }, [loadProfile])
 
-  const signUp = async (email: string, password: string, firstName: string, lastName: string) => {
+  const signUp = async (email: string, password: string, firstName: string, lastName: string, captchaToken?: string) => {
     try {
       const siteUrl = window.location.origin
       const { data, error } = await supabase.auth.signUp({
@@ -90,6 +90,7 @@ export function VcmAuthProvider({ children }: { children: ReactNode }) {
         options: {
           data: { first_name: firstName, last_name: lastName, app: 'vcm' },
           emailRedirectTo: `${siteUrl}/vcm/confirm`,
+          captchaToken,
         },
       })
       if (error) return { error: error.message }
@@ -115,9 +116,9 @@ export function VcmAuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, captchaToken?: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
       if (error) return { error: error.message }
       return { error: null }
     } catch (err) {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useVcmAuth } from '@/contexts/VcmAuthContext'
 import { Award } from 'lucide-react'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function VcmSignup() {
   const { signUp } = useVcmAuth()
@@ -13,19 +14,32 @@ export default function VcmSignup() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [confirmation, setConfirmation] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
+  const [honeypot, setHoneypot] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    // Honeypot: real users never see or fill this field.
+    if (honeypot) {
+      setConfirmation(true)
+      return
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.')
       return
     }
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
-    const result = await signUp(email, password, firstName, lastName)
+    const result = await signUp(email, password, firstName, lastName, captchaToken ?? undefined)
     setLoading(false)
     if (result.error) {
       setError(result.error)
+      setCaptchaKey(k => k + 1)
     } else if (result.needsConfirmation) {
       setError('')
       setConfirmation(true)
@@ -119,6 +133,17 @@ export default function VcmSignup() {
                 required
               />
             </div>
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+              value={honeypot}
+              onChange={e => setHoneypot(e.target.value)}
+            />
+            <Turnstile key={captchaKey} onToken={setCaptchaToken} />
             <button
               type="submit"
               disabled={loading}

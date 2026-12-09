@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -10,6 +11,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({ email: '', password: '' })
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -18,6 +21,10 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
 
     try {
@@ -25,13 +32,14 @@ export default function Login() {
         setTimeout(() => resolve({ error: 'Sign in timed out. Please check your connection and try again.' }), 15000)
       )
       const result = await Promise.race([
-        signIn(form.email, form.password),
+        signIn(form.email, form.password, captchaToken ?? undefined),
         timeoutPromise,
       ])
 
       if (result.error) {
         setError(result.error)
         setLoading(false)
+        setCaptchaKey(k => k + 1)
         return
       }
 
@@ -77,6 +85,8 @@ export default function Login() {
               onChange={handleChange}
               required
             />
+
+            <Turnstile key={captchaKey} onToken={setCaptchaToken} />
 
             {error && (
               <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
