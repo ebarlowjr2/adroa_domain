@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { ReactNode } from 'react'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth()
+  const { user, organization, loading } = useAuth()
 
   if (loading) {
     return (
@@ -18,6 +18,12 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (!user) {
     return <Navigate to="/org/login" replace />
+  }
+
+  // Signed in but not on any organization's admin team: this is an employee
+  // (or a business signup whose organization is still being created).
+  if (!organization) {
+    return <Navigate to="/my-training" replace />
   }
 
   return <>{children}</>
