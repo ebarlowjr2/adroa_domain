@@ -86,7 +86,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setState(prev => ({ ...prev, user: session?.user ?? null, session }))
+      setState(prev => ({
+        ...prev,
+        user: session?.user ?? null,
+        session,
+        // On a fresh sign-in, hold routing until we know whether this user
+        // runs an organization (admin) or is an employee.
+        loading: event === 'SIGNED_IN' && !!session?.user && !prev.organization ? true : prev.loading,
+      }))
       if (session?.user) {
         try {
           if (event === 'SIGNED_IN') {
