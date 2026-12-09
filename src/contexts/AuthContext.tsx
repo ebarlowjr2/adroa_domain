@@ -13,8 +13,8 @@ interface AuthState {
 }
 
 interface AuthContextType extends AuthState {
-  signUp: (email: string, password: string, orgName: string, firstName: string, lastName: string, companySize: string, plan: string) => Promise<{ error: string | null; needsConfirmation?: boolean }>
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signUp: (email: string, password: string, orgName: string, firstName: string, lastName: string, companySize: string, plan: string, captchaToken?: string) => Promise<{ error: string | null; needsConfirmation?: boolean }>
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshOrg: () => Promise<void>
 }
@@ -130,7 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     firstName: string,
     lastName: string,
     _companySize: string,
-    plan: string
+    plan: string,
+    captchaToken?: string
   ) => {
     let authData, authError
     try {
@@ -146,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             plan,
           },
           emailRedirectTo: `${siteUrl}/org/confirm`,
+          captchaToken,
         },
       })
       authData = result.data
@@ -171,9 +173,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null }
   }
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, captchaToken?: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
       if (error) return { error: error.message }
       return { error: null }
     } catch (err) {
