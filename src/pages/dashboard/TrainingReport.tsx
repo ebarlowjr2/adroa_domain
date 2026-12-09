@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { Badge } from '@/components/ui/badge'
-import { Search, Download, Filter } from 'lucide-react'
+import { Search, Download, Filter, RefreshCw } from 'lucide-react'
 import type { Employee, TrainingCatalog, TrainingAssignment } from '@/lib/types'
 
 interface EmployeeTrainingRow {
@@ -52,6 +52,32 @@ export default function TrainingReport() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  const [syncing, setSyncing] = useState(false)
+  const [syncMessage, setSyncMessage] = useState('')
+
+  const syncProgress = async () => {
+    setSyncing(true)
+    setSyncMessage('')
+    try {
+      const { data } = await supabase.auth.getSession()
+      const res = await fetch('/api/sync-progress', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${data.session?.access_token ?? ''}` },
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setSyncMessage(body.error || 'Sync failed')
+      } else {
+        setSyncMessage(`Synced: ${body.started ?? 0} started, ${body.completed ?? 0} completed`)
+        await loadData()
+      }
+    } catch {
+      setSyncMessage('Sync failed')
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   const departments = [...new Set(rows.map(r => r.employee.department).filter(Boolean))]
 
@@ -112,6 +138,16 @@ export default function TrainingReport() {
             Employee training status and completion dates
           </p>
         </div>
+        <div className="flex items-center gap-2">
+        {syncMessage && <span className="text-xs text-white/50">{syncMessage}</span>}
+        <button
+          onClick={syncProgress}
+          disabled={syncing}
+          className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
+          {syncing ? 'Syncing…' : 'Sync progress'}
+        </button>
         <button
           onClick={exportCsv}
           className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white"
@@ -119,6 +155,7 @@ export default function TrainingReport() {
           <Download size={16} />
           Export CSV
         </button>
+        </div>
       </div>
 
       {/* Filters */}
