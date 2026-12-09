@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { csvCell } from '@/lib/csv'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { Badge } from '@/components/ui/badge'
 import { Search, Download, Filter } from 'lucide-react'
@@ -70,7 +71,7 @@ export default function TrainingReport() {
       ...trainings.map(t => `${t.title} - Assigned`),
       ...trainings.map(t => `${t.title} - Completed`),
     ]
-    const csvRows = [headers.join(',')]
+    const csvRows = [headers.map(csvCell).join(',')]
 
     for (const row of filtered) {
       const emp = row.employee
@@ -78,7 +79,7 @@ export default function TrainingReport() {
       const statuses = trainings.map(t => row.assignments[t.id]?.status || 'not assigned')
       const assigned = trainings.map(t => row.assignments[t.id]?.created_at ? new Date(row.assignments[t.id].created_at).toLocaleDateString() : '')
       const completed = trainings.map(t => row.assignments[t.id]?.completed_at ? new Date(row.assignments[t.id].completed_at!).toLocaleDateString() : '')
-      csvRows.push([...base, ...statuses, ...assigned, ...completed].map(v => `"${v}"`).join(','))
+      csvRows.push([...base, ...statuses, ...assigned, ...completed].map(csvCell).join(','))
     }
 
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' })
