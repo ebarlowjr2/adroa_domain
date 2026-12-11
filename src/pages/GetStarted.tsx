@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Building2, User, Award, ArrowRight, ChevronRight } from 'lucide-react'
 import Footer from '@/components/Footer'
+import Logo from '@/components/Logo'
 
 export default function GetStarted() {
   return (
@@ -9,9 +10,7 @@ export default function GetStarted() {
 
       {/* Header */}
       <header className="container mx-auto flex items-center justify-between px-6 py-6">
-        <Link to="/" className="text-lg font-bold tracking-wide text-brand-accent">
-          Adroa Domain
-        </Link>
+        <Logo />
         <nav className="flex items-center gap-3">
           <Link
             to="/org/login"

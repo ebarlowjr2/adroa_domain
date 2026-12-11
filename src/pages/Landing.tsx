@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Footer from '@/components/Footer'
+import Logo from '@/components/Logo'
 import {
   Shield,
   BookOpen,
@@ -22,9 +23,7 @@ export default function Landing() {
 
       {/* Header */}
       <header className="container mx-auto flex items-center justify-between px-6 py-6">
-        <Link to="/" className="text-lg font-bold tracking-wide text-brand-accent">
-          Adroa Domain
-        </Link>
+        <Logo />
         <nav className="flex items-center gap-3">
           <Link
             to="/vcm"
