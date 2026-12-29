@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import type { ReactNode } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { isExistingAccount, EXISTING_ACCOUNT_MESSAGE } from '@/lib/existing-account'
 import type { VcmUserProfile } from '@/lib/vcm-types'
 
 interface VcmAuthState {
@@ -95,6 +96,7 @@ export function VcmAuthProvider({ children }: { children: ReactNode }) {
       })
       if (error) return { error: error.message }
       if (!data.user) return { error: 'Signup failed.' }
+      if (isExistingAccount(data.user)) return { error: EXISTING_ACCOUNT_MESSAGE.replace(', or use "Forgot password?" on the sign-in page', '') }
 
       // If no session, email confirmation is required — name is stored in user_metadata
       // and will be pulled into the profile when loadProfile runs after confirmation
