@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Plus, Search, Edit2, UserX, UserCheck, Trash2 } from 'lucide-react'
+import { Plus, Search, Edit2, UserX, UserCheck, Trash2, Upload } from 'lucide-react'
+import { ImportEmployeesDialog } from '@/components/dashboard/ImportEmployeesDialog'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import type { Employee } from '@/lib/types'
 
@@ -19,6 +20,7 @@ export default function Employees() {
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [showAddDialog, setShowAddDialog] = useState(false)
+  const [showImport, setShowImport] = useState(false)
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [formError, setFormError] = useState('')
@@ -145,10 +147,16 @@ export default function Employees() {
           </p>
         </div>
         {isAdmin && (
-          <Button onClick={openAdd}>
-            <Plus size={16} className="mr-2" />
-            Add Employee
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setShowImport(true)}>
+              <Upload size={16} className="mr-2" />
+              Import CSV
+            </Button>
+            <Button onClick={openAdd}>
+              <Plus size={16} className="mr-2" />
+              Add Employee
+            </Button>
+          </div>
         )}
       </div>
 
@@ -252,6 +260,16 @@ export default function Employees() {
           </div>
         )}
       </div>
+
+      {organization && (
+        <ImportEmployeesDialog
+          open={showImport}
+          onClose={() => setShowImport(false)}
+          onImported={loadEmployees}
+          organization={organization}
+          employees={employees}
+        />
+      )}
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog} onClose={() => setShowAddDialog(false)}>

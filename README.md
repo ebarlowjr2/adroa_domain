@@ -1,15 +1,25 @@
-# Adroa Domain – Landing Page
+# Adroa Domain
 
-Vite + React + Tailwind landing page scaffold. Deploys on Vercel. Auth0 hooks left for later.
+Company training portal (adroadomain.com) for MSSP customers: businesses sign up,
+add employees and assign cybersecurity training hosted on LearnHouse
+(learn.adroadomain.com). Also hosts the Virtual Certification Manager (`/vcm`).
+
+- **Frontend:** Vite + React + Tailwind, deployed on Vercel
+- **Auth & data:** Supabase (`supabase/*.sql` holds the schema and policy scripts)
+- **Courses:** LearnHouse (self-hosted on AWS Lightsail)
+- **Serverless:** `api/sso.ts` signs LearnHouse SSO tokens server-side
 
 ## Quick start
 ```bash
-npm i
-npm run dev
+corepack enable
+pnpm install
+cp .env.example .env.local   # fill in values
+pnpm dev
 ```
 
-## Add Auth0 later
-- `npm i @auth0/auth0-react`
-- Wrap `<App />` with `<Auth0Provider>` in `src/main.tsx`
-- Wire the header buttons to `loginWithRedirect()` and your access request route/form.
-```
+`pnpm build` runs the type check and production build. Vercel installs with pnpm
+(`pnpm-lock.yaml`); don't commit a `package-lock.json`.
+
+## Environment
+See `.env.example`. Anything prefixed `VITE_` is public and ends up in the browser
+bundle. Secrets (like `SSO_SECRET`) must never use that prefix.

@@ -12,6 +12,9 @@ import IDORLab from "./pages/IDORLab";
 import PriceTamperingLab from "./pages/PriceTamperingLab";
 import JWTLab from "./pages/JWTLab";
 import GetStarted from "./pages/GetStarted";
+import Privacy from "./pages/legal/Privacy";
+import Terms from "./pages/legal/Terms";
+import Contact from "./pages/legal/Contact";
 import Signup from "./pages/org/Signup";
 import Login from "./pages/org/Login";
 import OrgConfirm from "./pages/org/OrgConfirm";
@@ -21,6 +24,9 @@ import Training from "./pages/dashboard/Training";
 import Readiness from "./pages/dashboard/Readiness";
 import TrainingReport from "./pages/dashboard/TrainingReport";
 import { ProtectedRoute } from "./components/dashboard/ProtectedRoute";
+import MyTraining from "./pages/employee/MyTraining";
+import EmployeeLogin from "./pages/employee/EmployeeLogin";
+import EmployeeSignup from "./pages/employee/EmployeeSignup";
 
 /* VCM — Virtual Certification Manager */
 import { VcmAuthProvider } from "./contexts/VcmAuthContext";
@@ -72,6 +78,11 @@ export default function App() {
       <Route path="/lab/price-quantity-tampering" element={<PriceTamperingLab />} />
       <Route path="/lab/jwt-cookie-manipulation" element={<JWTLab />} />
 
+      {/* Legal & contact */}
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/contact" element={<Contact />} />
+
       {/* Get Started */}
       <Route path="/get-started" element={<GetStarted />} />
 
@@ -86,6 +97,11 @@ export default function App() {
       <Route path="/dashboard/training" element={<ProtectedRoute><Training /></ProtectedRoute>} />
       <Route path="/dashboard/training-report" element={<ProtectedRoute><TrainingReport /></ProtectedRoute>} />
       <Route path="/dashboard/readiness" element={<ProtectedRoute><Readiness /></ProtectedRoute>} />
+
+      {/* Employee portal */}
+      <Route path="/my-training" element={<MyTraining />} />
+      <Route path="/my-training/login" element={<EmployeeLogin />} />
+      <Route path="/my-training/signup" element={<EmployeeSignup />} />
 
       {/* VCM — Virtual Certification Manager */}
       <Route path="/vcm/*" element={<VcmRoutes />} />
