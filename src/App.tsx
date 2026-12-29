@@ -12,6 +12,9 @@ import IDORLab from "./pages/IDORLab";
 import PriceTamperingLab from "./pages/PriceTamperingLab";
 import JWTLab from "./pages/JWTLab";
 import GetStarted from "./pages/GetStarted";
+import Privacy from "./pages/legal/Privacy";
+import Terms from "./pages/legal/Terms";
+import Contact from "./pages/legal/Contact";
 import Signup from "./pages/org/Signup";
 import Login from "./pages/org/Login";
 import OrgConfirm from "./pages/org/OrgConfirm";
@@ -74,6 +77,11 @@ export default function App() {
       <Route path="/lab/idor-rest-endpoints" element={<IDORLab />} />
       <Route path="/lab/price-quantity-tampering" element={<PriceTamperingLab />} />
       <Route path="/lab/jwt-cookie-manipulation" element={<JWTLab />} />
+
+      {/* Legal & contact */}
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/contact" element={<Contact />} />
 
       {/* Get Started */}
       <Route path="/get-started" element={<GetStarted />} />
