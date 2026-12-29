@@ -23,6 +23,8 @@ import Employees from "./pages/dashboard/Employees";
 import Training from "./pages/dashboard/Training";
 import Readiness from "./pages/dashboard/Readiness";
 import TrainingReport from "./pages/dashboard/TrainingReport";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import { ProtectedRoute } from "./components/dashboard/ProtectedRoute";
 import MyTraining from "./pages/employee/MyTraining";
 import EmployeeLogin from "./pages/employee/EmployeeLogin";
@@ -90,6 +92,8 @@ export default function App() {
       <Route path="/org/signup" element={<Signup />} />
       <Route path="/org/login" element={<Login />} />
       <Route path="/org/confirm" element={<OrgConfirm />} />
+      <Route path="/org/forgot-password" element={<ForgotPassword audience="org" />} />
+      <Route path="/org/reset-password" element={<ResetPassword audience="org" />} />
 
       {/* Dashboard (protected) */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
@@ -102,6 +106,8 @@ export default function App() {
       <Route path="/my-training" element={<MyTraining />} />
       <Route path="/my-training/login" element={<EmployeeLogin />} />
       <Route path="/my-training/signup" element={<EmployeeSignup />} />
+      <Route path="/my-training/forgot-password" element={<ForgotPassword audience="employee" />} />
+      <Route path="/my-training/reset-password" element={<ResetPassword audience="employee" />} />
 
       {/* VCM — Virtual Certification Manager */}
       <Route path="/vcm/*" element={<VcmRoutes />} />

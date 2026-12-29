@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useVcmAuth } from '@/contexts/VcmAuthContext'
 import { Award } from 'lucide-react'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function VcmLogin() {
   const { signIn } = useVcmAuth()
@@ -10,15 +11,22 @@ export default function VcmLogin() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
-    const { error: err } = await signIn(email, password)
+    const { error: err } = await signIn(email, password, captchaToken ?? undefined)
     setLoading(false)
     if (err) {
       setError(err)
+      setCaptchaKey(k => k + 1)
     } else {
       navigate('/vcm/dashboard')
     }
@@ -69,6 +77,7 @@ export default function VcmLogin() {
                 required
               />
             </div>
+            <Turnstile key={captchaKey} onToken={setCaptchaToken} />
             <button
               type="submit"
               disabled={loading}

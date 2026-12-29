@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function Signup() {
   const { signUp } = useAuth()
@@ -11,6 +12,9 @@ export default function Signup() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [confirmationSent, setConfirmationSent] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
+  const [honeypot, setHoneypot] = useState('')
   const [form, setForm] = useState({
     orgName: '',
     firstName: '',
@@ -28,6 +32,15 @@ export default function Signup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    // Honeypot: real users never see or fill this field.
+    if (honeypot) {
+      setConfirmationSent(true)
+      return
+    }
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
 
     try {
@@ -42,7 +55,8 @@ export default function Signup() {
           form.firstName,
           form.lastName,
           form.companySize,
-          form.plan
+          form.plan,
+          captchaToken ?? undefined
         ),
         timeoutPromise,
       ])
@@ -50,6 +64,7 @@ export default function Signup() {
       if (result.error) {
         setError(result.error)
         setLoading(false)
+        setCaptchaKey(k => k + 1)
         return
       }
 
@@ -214,6 +229,19 @@ export default function Signup() {
                 </button>
               </div>
             </div>
+
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+              value={honeypot}
+              onChange={e => setHoneypot(e.target.value)}
+            />
+
+            <Turnstile key={captchaKey} onToken={setCaptchaToken} />
 
             {error && (
               <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
