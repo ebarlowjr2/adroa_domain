@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function EmployeeLogin() {
   const { signIn } = useAuth()
@@ -10,15 +11,22 @@ export default function EmployeeLogin() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
-    const result = await signIn(form.email, form.password)
+    const result = await signIn(form.email, form.password, captchaToken ?? undefined)
     setLoading(false)
     if (result.error) {
       setError(result.error)
+      setCaptchaKey(k => k + 1)
       return
     }
     navigate('/my-training')
@@ -37,6 +45,10 @@ export default function EmployeeLogin() {
             onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required />
           <Input id="password" name="password" type="password" label="Password" value={form.password}
             onChange={e => setForm(f => ({ ...f, password: e.target.value }))} required />
+          <div className="text-right text-sm">
+            <Link to="/my-training/forgot-password" className="text-brand-accent hover:underline">Forgot password?</Link>
+          </div>
+          <Turnstile key={captchaKey} onToken={setCaptchaToken} />
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>
           )}

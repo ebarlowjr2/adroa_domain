@@ -86,6 +86,12 @@ export default function Login() {
               required
             />
 
+            <div className="text-right text-sm">
+              <Link to="/org/forgot-password" className="text-brand-accent hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+
             <Turnstile key={captchaKey} onToken={setCaptchaToken} />
 
             {error && (

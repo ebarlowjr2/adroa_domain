@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function EmployeeSignup() {
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
   const [sent, setSent] = useState(false)
   const [honeypot, setHoneypot] = useState('')
 
@@ -25,6 +28,10 @@ export default function EmployeeSignup() {
       setError('Password must be at least 8 characters.')
       return
     }
+    if (captchaEnabled && !captchaToken) {
+      setError('Please complete the security check.')
+      return
+    }
     setLoading(true)
     const { error: err } = await supabase.auth.signUp({
       email: form.email,
@@ -32,11 +39,13 @@ export default function EmployeeSignup() {
       options: {
         data: { first_name: form.firstName, last_name: form.lastName, app: 'employee' },
         emailRedirectTo: `${window.location.origin}/my-training`,
+        captchaToken: captchaToken ?? undefined,
       },
     })
     setLoading(false)
     if (err) {
       setError(err.message)
+      setCaptchaKey(k => k + 1)
       return
     }
     setSent(true)
@@ -78,6 +87,7 @@ export default function EmployeeSignup() {
             value={form.password} onChange={set('password')} required minLength={8} />
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"
             value={honeypot} onChange={e => setHoneypot(e.target.value)} />
+          <Turnstile key={captchaKey} onToken={setCaptchaToken} />
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>
           )}
