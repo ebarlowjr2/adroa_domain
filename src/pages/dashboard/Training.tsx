@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { formatDueDate } from '@/lib/due-date'
+import { effectiveStatus, statusLabel, statusVariant } from '@/lib/training-status'
 import { supabase } from '@/lib/supabase'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { Button } from '@/components/ui/button'
@@ -244,7 +245,7 @@ export default function Training() {
 
   const filteredAssignments = assignments.filter(a => {
     if (!statusFilter) return true
-    return a.status === statusFilter
+    return effectiveStatus(a) === statusFilter
   })
 
   return (
@@ -377,7 +378,7 @@ export default function Training() {
             className="h-9 rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-white focus:outline-none"
           >
             <option value="">All Status</option>
-            <option value="assigned">Assigned</option>
+            <option value="assigned">Not started</option>
             <option value="in_progress">In Progress</option>
             <option value="completed">Completed</option>
             <option value="overdue">Overdue</option>
@@ -387,7 +388,7 @@ export default function Training() {
         <div className="rounded-2xl border border-white/10 bg-brand-card overflow-hidden">
           {filteredAssignments.length === 0 ? (
             <div className="p-8 text-center text-white/40">
-              <p>No assignments {statusFilter ? `with status "${statusFilter}"` : 'yet'}</p>
+              <p>No assignments {statusFilter ? `with status "${statusLabel[statusFilter as keyof typeof statusLabel]}"` : 'yet'}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -410,13 +411,9 @@ export default function Training() {
                       <td className="px-4 py-3 text-sm text-white/70">{a.training?.title || '—'}</td>
                       <td className="px-4 py-3">
                         <Badge
-                          variant={
-                            a.status === 'completed' ? 'success' :
-                            a.status === 'overdue' ? 'danger' :
-                            a.status === 'in_progress' ? 'warning' : 'default'
-                          }
+                          variant={statusVariant[effectiveStatus(a)]}
                         >
-                          {a.status}
+                          {statusLabel[effectiveStatus(a)]}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-sm text-white/50">

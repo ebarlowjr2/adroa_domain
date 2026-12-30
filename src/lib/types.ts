@@ -72,12 +72,3 @@ export interface ReadinessEvent {
   metadata: Record<string, unknown>
   created_at: string
 }
-
-export interface DashboardStats {
-  totalEmployees: number
-  trainingCompleted: number
-  trainingTotal: number
-  overdueCount: number
-  atRiskCount: number
-  dueThisWeek: number
-}

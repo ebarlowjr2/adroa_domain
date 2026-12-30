@@ -2,27 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { BookOpen, CheckCircle, Clock, AlertTriangle, ExternalLink, LogOut } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { dueDateEnd, formatDueDate } from '@/lib/due-date'
+import { formatDueDate } from '@/lib/due-date'
+import { effectiveStatus, statusLabel, statusVariant } from '@/lib/training-status'
 import { supabase } from '@/lib/supabase'
 import { openWithSso } from '@/services/sso'
 import { Badge } from '@/components/ui/badge'
 import type { TrainingAssignment, TrainingCatalog } from '@/lib/types'
 
 type Row = TrainingAssignment & { training: TrainingCatalog | null }
-
-function effectiveStatus(a: TrainingAssignment): TrainingAssignment['status'] {
-  if (a.status === 'completed') return 'completed'
-  if (a.status === 'overdue') return 'overdue'
-  const due = dueDateEnd(a.due_date)
-  return due < new Date() ? 'overdue' : a.status
-}
-
-const statusLabel: Record<TrainingAssignment['status'], string> = {
-  assigned: 'Not started',
-  in_progress: 'In progress',
-  completed: 'Completed',
-  overdue: 'Overdue',
-}
 
 export default function MyTraining() {
   const { user, loading: authLoading, organization, signOut } = useAuth()
@@ -154,7 +141,7 @@ export default function MyTraining() {
                             Due {formatDueDate(r.due_date)}
                           </span>
                           {r.training?.estimated_minutes ? <span>{r.training.estimated_minutes} min</span> : null}
-                          <Badge variant={s === 'overdue' ? 'danger' : s === 'in_progress' ? 'warning' : 'default'}>
+                          <Badge variant={statusVariant[s]}>
                             {statusLabel[s]}
                           </Badge>
                         </div>
