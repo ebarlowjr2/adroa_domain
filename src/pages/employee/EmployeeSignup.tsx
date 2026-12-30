@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
+import { isExistingAccount, EXISTING_ACCOUNT_MESSAGE } from '@/lib/existing-account'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Turnstile, captchaEnabled } from '@/components/Turnstile'
@@ -33,7 +34,7 @@ export default function EmployeeSignup() {
       return
     }
     setLoading(true)
-    const { error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
       options: {
@@ -45,6 +46,11 @@ export default function EmployeeSignup() {
     setLoading(false)
     if (err) {
       setError(err.message)
+      setCaptchaKey(k => k + 1)
+      return
+    }
+    if (isExistingAccount(data.user)) {
+      setError(EXISTING_ACCOUNT_MESSAGE)
       setCaptchaKey(k => k + 1)
       return
     }

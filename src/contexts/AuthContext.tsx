@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import type { ReactNode } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { isExistingAccount, EXISTING_ACCOUNT_MESSAGE } from '@/lib/existing-account'
 import type { Organization, OrganizationMember } from '@/lib/types'
 
 interface AuthState {
@@ -165,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (authError) return { error: authError.message }
     if (!authData?.user) return { error: 'Signup failed. Please try again.' }
+    if (isExistingAccount(authData.user)) return { error: EXISTING_ACCOUNT_MESSAGE }
 
     // Check if the user's email is confirmed (auto-confirm may be off)
     const session = authData.session
