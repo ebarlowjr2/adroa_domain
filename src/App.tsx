@@ -25,6 +25,8 @@ import Readiness from "./pages/dashboard/Readiness";
 import TrainingReport from "./pages/dashboard/TrainingReport";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
+import Companies from "./pages/admin/Companies";
+import CompanyDetails from "./pages/admin/CompanyDetails";
 import { ProtectedRoute } from "./components/dashboard/ProtectedRoute";
 import MyTraining from "./pages/employee/MyTraining";
 import EmployeeLogin from "./pages/employee/EmployeeLogin";
@@ -101,6 +103,10 @@ export default function App() {
       <Route path="/dashboard/training" element={<ProtectedRoute><Training /></ProtectedRoute>} />
       <Route path="/dashboard/training-report" element={<ProtectedRoute><TrainingReport /></ProtectedRoute>} />
       <Route path="/dashboard/readiness" element={<ProtectedRoute><Readiness /></ProtectedRoute>} />
+
+      {/* Global admin: access is enforced in the database (supabase/platform_admin.sql) */}
+      <Route path="/admin" element={<Companies />} />
+      <Route path="/admin/companies/:id" element={<CompanyDetails />} />
 
       {/* Employee portal */}
       <Route path="/my-training" element={<MyTraining />} />

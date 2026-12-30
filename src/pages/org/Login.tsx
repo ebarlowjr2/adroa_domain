@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,6 +8,7 @@ import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 export default function Login() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({ email: '', password: '' })
@@ -43,7 +44,7 @@ export default function Login() {
         return
       }
 
-      navigate('/dashboard')
+      navigate(location.state?.from === '/admin' ? '/admin' : '/dashboard')
     } catch {
       setError('An unexpected error occurred. Please try again.')
       setLoading(false)
