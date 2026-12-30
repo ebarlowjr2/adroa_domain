@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { formatDueDate } from '@/lib/due-date'
+import { effectiveStatus, statusLabel, statusVariant } from '@/lib/training-status'
 import { supabase } from '@/lib/supabase'
 import { csvCell } from '@/lib/csv'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
@@ -103,7 +104,10 @@ export default function TrainingReport() {
     for (const row of filtered) {
       const emp = row.employee
       const base = [emp.last_name, emp.first_name, emp.email, emp.department, emp.status]
-      const statuses = trainings.map(t => row.assignments[t.id]?.status || 'not assigned')
+      const statuses = trainings.map(t => {
+        const a = row.assignments[t.id]
+        return a ? statusLabel[effectiveStatus(a)] : 'Not assigned'
+      })
       const assigned = trainings.map(t => row.assignments[t.id]?.created_at ? new Date(row.assignments[t.id].created_at).toLocaleDateString() : '')
       const completed = trainings.map(t => row.assignments[t.id]?.completed_at ? new Date(row.assignments[t.id].completed_at!).toLocaleDateString() : '')
       csvRows.push([...base, ...statuses, ...assigned, ...completed].map(csvCell).join(','))
@@ -123,12 +127,10 @@ export default function TrainingReport() {
     return new Date(d).toLocaleDateString()
   }
 
-  const getStatusBadge = (status?: string) => {
-    if (!status) return <span className="text-xs text-white/30">—</span>
-    const variant = status === 'completed' ? 'success' :
-                    status === 'overdue' ? 'danger' :
-                    status === 'in_progress' ? 'warning' : 'default'
-    return <Badge variant={variant}>{status.replace('_', ' ')}</Badge>
+  const getStatusBadge = (a?: TrainingAssignment) => {
+    if (!a) return <span className="text-xs text-white/30">—</span>
+    const status = effectiveStatus(a)
+    return <Badge variant={statusVariant[status]}>{statusLabel[status]}</Badge>
   }
 
   return (
@@ -243,7 +245,7 @@ export default function TrainingReport() {
                       return (
                         <td key={t.id} className="px-3 py-3 text-xs">
                           <div className="space-y-1">
-                            {getStatusBadge(a?.status)}
+                            {getStatusBadge(a)}
                             {a && (
                               <div className="space-y-0.5 text-white/40">
                                 <div>Assigned: {formatDate(a.created_at)}</div>
