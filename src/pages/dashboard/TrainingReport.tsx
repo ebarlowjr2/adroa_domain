@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { formatDueDate } from '@/lib/due-date'
 import { supabase } from '@/lib/supabase'
 import { csvCell } from '@/lib/csv'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
@@ -246,7 +247,7 @@ export default function TrainingReport() {
                             {a && (
                               <div className="space-y-0.5 text-white/40">
                                 <div>Assigned: {formatDate(a.created_at)}</div>
-                                <div>Due: {formatDate(a.due_date)}</div>
+                                <div>Due: {formatDueDate(a.due_date)}</div>
                                 {a.completed_at && <div className="text-emerald-400/70">Done: {formatDate(a.completed_at)}</div>}
                               </div>
                             )}

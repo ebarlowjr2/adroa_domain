@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { dueDateEnd, formatDueDate } from '@/lib/due-date'
 import { supabase } from '@/lib/supabase'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { StatCard } from '@/components/ui/stat-card'
@@ -41,20 +42,21 @@ export default function Dashboard() {
 
       const total = assignments?.length || 0
       const completed = assignments?.filter(a => a.status === 'completed').length || 0
-      const overdue = assignments?.filter(a => a.status === 'overdue' || (a.status === 'assigned' && new Date(a.due_date) < new Date())).length || 0
+      const overdue = assignments?.filter(a => a.status === 'overdue' || (a.status === 'assigned' && dueDateEnd(a.due_date) < new Date())).length || 0
 
       // Due this week
       const now = new Date()
       const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+      weekFromNow.setHours(23, 59, 59, 999)
       const dueThisWeek = assignments?.filter(a =>
         a.status !== 'completed' &&
-        new Date(a.due_date) >= now &&
-        new Date(a.due_date) <= weekFromNow
+        dueDateEnd(a.due_date) >= now &&
+        dueDateEnd(a.due_date) <= weekFromNow
       ).length || 0
 
       // Employees with overdue training = at risk
       const overdueEmployeeIds = new Set(
-        assignments?.filter(a => a.status === 'overdue' || (a.status === 'assigned' && new Date(a.due_date) < new Date()))
+        assignments?.filter(a => a.status === 'overdue' || (a.status === 'assigned' && dueDateEnd(a.due_date) < new Date()))
           .map(a => a.employee_id)
       )
 
@@ -177,7 +179,7 @@ export default function Dashboard() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-sm text-white/50">
-                          {new Date(a.due_date).toLocaleDateString()}
+                          {formatDueDate(a.due_date)}
                         </td>
                       </tr>
                     ))}

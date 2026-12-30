@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { formatDueDate } from '@/lib/due-date'
 import { supabase } from '@/lib/supabase'
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { Button } from '@/components/ui/button'
@@ -419,7 +420,7 @@ export default function Training() {
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-sm text-white/50">
-                        {new Date(a.due_date).toLocaleDateString()}
+                        {formatDueDate(a.due_date)}
                       </td>
                       <td className="px-4 py-3 text-sm text-white/50">
                         {new Date(a.created_at).toLocaleDateString()}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { BookOpen, CheckCircle, Clock, AlertTriangle, ExternalLink, LogOut } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { dueDateEnd, formatDueDate } from '@/lib/due-date'
 import { supabase } from '@/lib/supabase'
 import { openWithSso } from '@/services/sso'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +13,7 @@ type Row = TrainingAssignment & { training: TrainingCatalog | null }
 function effectiveStatus(a: TrainingAssignment): TrainingAssignment['status'] {
   if (a.status === 'completed') return 'completed'
   if (a.status === 'overdue') return 'overdue'
-  const due = new Date(`${a.due_date}T23:59:59`)
+  const due = dueDateEnd(a.due_date)
   return due < new Date() ? 'overdue' : a.status
 }
 
@@ -150,7 +151,7 @@ export default function MyTraining() {
                         <div className="mt-1 flex items-center gap-3 text-xs text-white/50">
                           <span className="inline-flex items-center gap-1">
                             {s === 'overdue' ? <AlertTriangle size={12} /> : <Clock size={12} />}
-                            Due {new Date(`${r.due_date}T00:00:00`).toLocaleDateString()}
+                            Due {formatDueDate(r.due_date)}
                           </span>
                           {r.training?.estimated_minutes ? <span>{r.training.estimated_minutes} min</span> : null}
                           <Badge variant={s === 'overdue' ? 'danger' : s === 'in_progress' ? 'warning' : 'default'}>
