@@ -25,6 +25,7 @@ import Readiness from "./pages/dashboard/Readiness";
 import TrainingReport from "./pages/dashboard/TrainingReport";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
+import VerifyEmailLink from "./pages/auth/VerifyEmailLink";
 import Companies from "./pages/admin/Companies";
 import CompanyDetails from "./pages/admin/CompanyDetails";
 import { ProtectedRoute } from "./components/dashboard/ProtectedRoute";
@@ -117,6 +118,9 @@ export default function App() {
 
       {/* VCM — Virtual Certification Manager */}
       <Route path="/vcm/*" element={<VcmRoutes />} />
+
+      {/* Links in Supabase emails (docs/auth-email-templates.md) */}
+      <Route path="/auth/verify" element={<VerifyEmailLink />} />
 
       {/* Auth callback — Supabase redirects here after email confirmation */}
       <Route path="/auth/confirm" element={<VcmConfirm />} />
