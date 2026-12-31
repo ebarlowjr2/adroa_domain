@@ -7,9 +7,10 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Plus, Search, Edit2, UserX, UserCheck, Trash2, Upload } from 'lucide-react'
+import { Plus, Search, Edit2, UserX, UserCheck, Trash2, Upload, Mail } from 'lucide-react'
 import { ImportEmployeesDialog } from '@/components/dashboard/ImportEmployeesDialog'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { sendWelcomeEmails, type InviteResult } from '@/services/invites'
 import type { Employee } from '@/lib/types'
 
 export default function Employees() {
@@ -24,6 +25,8 @@ export default function Employees() {
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [formError, setFormError] = useState('')
+  const [notice, setNotice] = useState<InviteResult | null>(null)
+  const [emailingId, setEmailingId] = useState<string | null>(null)
 
   const [form, setForm] = useState({
     first_name: '',
@@ -79,6 +82,8 @@ export default function Employees() {
     if (!organization) return
     setFormLoading(true)
     setFormError('')
+    let emailId: string | null = null
+    let saved = ''
 
     if (editEmployee) {
       const { error } = await supabase
@@ -87,6 +92,12 @@ export default function Employees() {
         .eq('id', editEmployee.id)
 
       if (error) { setFormError(error.message); setFormLoading(false); return }
+      // A corrected address means the first email went to the wrong place.
+      const emailChanged = form.email.trim().toLowerCase() !== editEmployee.email.trim().toLowerCase()
+      if (emailChanged && !editEmployee.user_id && editEmployee.status === 'active') {
+        emailId = editEmployee.id
+        saved = `${form.first_name} ${form.last_name} was updated.`
+      }
     } else {
       // Check seat limit
       const activeCount = employees.filter(e => e.status === 'active').length
@@ -96,20 +107,35 @@ export default function Employees() {
         return
       }
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('employees')
         .insert({
           ...form,
           org_id: organization.id,
           status: 'active',
         })
+        .select('id')
+        .single()
 
       if (error) { setFormError(error.message); setFormLoading(false); return }
+      emailId = data.id
+      saved = `${form.first_name} ${form.last_name} was added.`
     }
 
     setFormLoading(false)
     setShowAddDialog(false)
     loadEmployees()
+    if (emailId) {
+      const result = await sendWelcomeEmails([emailId])
+      setNotice({ ok: result.ok, message: `${saved} ${result.message}` })
+    }
+  }
+
+  const emailEmployee = async (emp: Employee) => {
+    setEmailingId(emp.id)
+    const result = await sendWelcomeEmails([emp.id])
+    setNotice({ ok: result.ok, message: `${emp.first_name} ${emp.last_name}: ${result.message}` })
+    setEmailingId(null)
   }
 
   const toggleStatus = async (emp: Employee) => {
@@ -159,6 +185,20 @@ export default function Employees() {
           </div>
         )}
       </div>
+
+      {notice && (
+        <div
+          role="status"
+          className={`mb-4 flex items-start justify-between gap-3 rounded-lg border p-3 text-sm ${
+            notice.ok
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+              : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+          }`}
+        >
+          <span>{notice.message}</span>
+          <button type="button" onClick={() => setNotice(null)} className="opacity-70 hover:opacity-100">Dismiss</button>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
@@ -236,6 +276,17 @@ export default function Employees() {
                           >
                             <Edit2 size={14} />
                           </button>
+                          {emp.status === 'active' && (
+                            <button
+                              onClick={() => emailEmployee(emp)}
+                              disabled={emailingId !== null}
+                              className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-40"
+                              title="Send welcome email"
+                              aria-label={`Send welcome email to ${emp.first_name} ${emp.last_name}`}
+                            >
+                              <Mail size={14} />
+                            </button>
+                          )}
                           <button
                             onClick={() => toggleStatus(emp)}
                             className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white"
