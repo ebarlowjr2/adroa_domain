@@ -10,11 +10,11 @@ import { createClient } from '@supabase/supabase-js'
 // The email holds no one-time link, so a mail scanner opening it uses nothing up.
 //
 // Server-only settings (never VITE_-prefixed):
-//   RESEND_API_KEY             sends the email
+//   RESEND_API_KEY             sends the email (RESEND, its name in our Vercel project, works too)
 //   SUPABASE_SERVICE_ROLE_KEY  reads employees and logs what was sent
 //   INVITE_FROM_EMAIL          optional sender; its domain must be verified in Resend
 
-const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
+const RESEND_API_KEY = process.env.RESEND_API_KEY || process.env.RESEND || ''
 const FROM = process.env.INVITE_FROM_EMAIL || 'Adroa Domain <no-reply@adroadomain.com>'
 const SITE_URL = (process.env.SITE_URL || 'https://www.adroadomain.com').replace(/\/$/, '')
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
