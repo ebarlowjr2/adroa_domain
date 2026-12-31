@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { parseCsv, csvCell } from '@/lib/csv'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { sendWelcomeEmails } from '@/services/invites'
 import type { Employee, Organization } from '@/lib/types'
 
 type Field = 'first_name' | 'last_name' | 'email' | 'department' | 'job_title' | 'manager_email'
@@ -126,17 +127,21 @@ export function ImportEmployeesDialog({ open, onClose, onImported, organization,
   const handleImport = async () => {
     if (rows.length === 0 || overLimit) return
     setImporting(true)
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('employees')
       .insert(rows.map(r => ({ ...r, org_id: organization.id, status: 'active' })))
-    setImporting(false)
+      .select('id')
     if (error) {
+      setImporting(false)
       setParseError(error.message)
       return
     }
-    setResult(`Imported ${rows.length} employee${rows.length === 1 ? '' : 's'}.`)
-    setRows([])
+    const imported = `Imported ${rows.length} employee${rows.length === 1 ? '' : 's'}.`
     onImported()
+    const emails = await sendWelcomeEmails(data.map(e => e.id))
+    setImporting(false)
+    setResult(`${imported} ${emails.message}`)
+    setRows([])
   }
 
   return (

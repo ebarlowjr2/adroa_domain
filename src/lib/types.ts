@@ -29,6 +29,7 @@ export interface Employee {
   manager_email: string
   status: 'active' | 'inactive'
   learnhouse_user_id: string | null
+  user_id: string | null
   created_at: string
   updated_at: string
 }

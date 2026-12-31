@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { isExistingAccount, EXISTING_ACCOUNT_MESSAGE } from '@/lib/existing-account'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input'
 import { Turnstile, captchaEnabled } from '@/components/Turnstile'
 
 export default function EmployeeSignup() {
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' })
+  // Filled in from the link in the welcome email.
+  const [params] = useSearchParams()
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: params.get('email') ?? '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
