@@ -59,7 +59,7 @@ export default function EmployeeLogin() {
           </Button>
         </form>
         <p className="mt-6 text-center text-sm text-white/50">
-          First time here?{' '}
+          First time here? Use the link in your welcome email. No email?{' '}
           <Link to="/my-training/signup" className="text-brand-accent hover:underline">Create your login</Link>
         </p>
         <p className="mt-2 text-center text-xs text-white/40">
