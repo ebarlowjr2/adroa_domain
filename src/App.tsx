@@ -32,6 +32,7 @@ import { ProtectedRoute } from "./components/dashboard/ProtectedRoute";
 import MyTraining from "./pages/employee/MyTraining";
 import EmployeeLogin from "./pages/employee/EmployeeLogin";
 import EmployeeSignup from "./pages/employee/EmployeeSignup";
+import EmployeeWelcome from "./pages/employee/EmployeeWelcome";
 
 /* VCM — Virtual Certification Manager */
 import { VcmAuthProvider } from "./contexts/VcmAuthContext";
@@ -113,6 +114,7 @@ export default function App() {
       <Route path="/my-training" element={<MyTraining />} />
       <Route path="/my-training/login" element={<EmployeeLogin />} />
       <Route path="/my-training/signup" element={<EmployeeSignup />} />
+      <Route path="/my-training/welcome" element={<EmployeeWelcome />} />
       <Route path="/my-training/forgot-password" element={<ForgotPassword audience="employee" />} />
       <Route path="/my-training/reset-password" element={<ResetPassword audience="employee" />} />
 

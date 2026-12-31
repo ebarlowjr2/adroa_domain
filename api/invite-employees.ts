@@ -7,7 +7,8 @@ import { createClient } from '@supabase/supabase-js'
 // from the database, never from the request, and claim_employee_invites()
 // checks the caller's role and the sending limits.
 //
-// The email holds no one-time link, so a mail scanner opening it uses nothing up.
+// The link only opens a page. It is used when the person saves a password there
+// (api/accept-invite.ts), so a mail scanner opening it uses nothing up.
 //
 // Server-only settings (never VITE_-prefixed):
 //   RESEND_API_KEY             sends the email (RESEND, its name in our Vercel project, works too)
@@ -33,6 +34,7 @@ interface Invite {
   first_name: string
   org_name: string
   has_login: boolean
+  token: string
 }
 
 function json(status: number, body: unknown): Response {
@@ -61,14 +63,14 @@ function escapeHtml(s: string): string {
 export function buildEmail(p: Invite) {
   const org = plainName(p.org_name, 80) || 'Your company'
   const name = plainName(p.first_name, 40) || 'there'
-  const query = `?email=${encodeURIComponent(p.email)}`
-  const signIn = `${SITE_URL}/my-training/login${query}`
-  const link = p.has_login ? signIn : `${SITE_URL}/my-training/signup${query}`
-  const button = p.has_login ? 'Sign in to your training' : 'Create your login'
+  const link = p.has_login
+    ? `${SITE_URL}/my-training/login?email=${encodeURIComponent(p.email)}`
+    : `${SITE_URL}/my-training/welcome?token=${p.token}`
+  const button = p.has_login ? 'Sign in to your training' : 'Set your password'
   const intro = `${org} has added you to its security training on Adroa Domain.`
   const how = p.has_login
     ? `Sign in with ${p.email} to see the courses assigned to you.`
-    : `Create your login with this email address (${p.email}) to see the courses assigned to you. A different address won't show your training.`
+    : `Your account is set up. Choose a password to see the courses assigned to you. The link works for 7 days and is only for you, so please don't forward it. After that, sign in with ${p.email}.`
   const ignore = `If you don't work with ${org}, you can ignore this email.`
 
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;max-width:560px">
